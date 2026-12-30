@@ -12,15 +12,8 @@ permissions:
 
 jobs:
   android:
-    name: Android API ${{ matrix.api-level }} smoke test
+    name: Build and test Android API 26 + 35
     runs-on: ubuntu-latest
-    env:
-      # GitHub Linux runners may lack KVM; explicitly allow the emulator's TCG software CPU mode.
-      ANDROID_I_WANT_MY_TCG: 'yes'
-    strategy:
-      fail-fast: false
-      matrix:
-        api-level: [26, 35]
     steps:
       - name: Download source archive
         run: |
@@ -30,6 +23,15 @@ jobs:
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
           test -f app/src/main/AndroidManifest.xml
+
+      - name: Prepare Android signing directory
+        run: mkdir -p "$HOME/.android"
+
+      - name: Restore persistent sideload signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: baranwods-desktop-sideload-signing-v1
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -42,39 +44,60 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Assemble app and instrumentation tests
-        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Assemble debug tests and signed sideload APK
+        run: |
+          gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+          test -s app/build/outputs/apk/release/app-release.apk
+          ls -lh app/build/outputs/apk/release/app-release.apk
 
-      - name: Install and launch on Android emulator
+      - name: Test debug app and install signed APK on Android 8 (API 26)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api-level }}
+          api-level: 26
           target: default
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell am start -W -n com.baranwods.desktop/.MainActivity
 
-      - name: Verify APK package
-        if: matrix.api-level == 35
+      - name: Test debug app and install signed APK on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell am start -W -n com.baranwods.desktop/.MainActivity
+
+      - name: Verify signed APK
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload tested APK
-        if: matrix.api-level == 35
+      - name: Upload emulator-tested sideload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BaranWods-Desktop-emulator-tested-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BaranWods-Desktop-signed-sideload-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload instrumentation reports
+      - name: Upload API 35 instrumentation reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BaranWods-Android-test-reports-api${{ matrix.api-level }}
+          name: BaranWods-Android-test-reports
           path: app/build/reports/androidTests/connected/
           if-no-files-found: ignore
           retention-days: 14
