@@ -14,6 +14,8 @@ jobs:
   android-api26:
     name: Android 8 (API 26) build and install test
     runs-on: ubuntu-latest
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
       - name: Download source archive
         run: |
