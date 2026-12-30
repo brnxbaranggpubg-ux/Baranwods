@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+dependencies {
+    implementation("androidx.documentfile:documentfile:1.0.1")
+}
+
 android {
     namespace = "com.baranwods.desktop"
     compileSdk = 35
