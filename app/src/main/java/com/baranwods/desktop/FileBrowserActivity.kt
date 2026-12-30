@@ -23,9 +23,9 @@ class FileBrowserActivity : Activity() {
     private val parents = ArrayDeque<DocumentFile>()
     private var current: DocumentFile? = null
 
-    private val foreground = Color.rgb(241, 246, 255)
-    private val secondary = Color.rgb(170, 188, 210)
-    private val blue = Color.rgb(94, 160, 255)
+    private val foregroundColor = Color.rgb(241, 246, 255)
+    private val secondaryColor = Color.rgb(170, 188, 210)
+    private val accentColor = Color.rgb(94, 160, 255)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +55,7 @@ class FileBrowserActivity : Activity() {
         val back = TextView(this).apply {
             text = "‹"
             textSize = 34f
-            setTextColor(foreground)
+            setTextColor(foregroundColor)
             gravity = Gravity.CENTER
             setOnClickListener { navigateUp() }
         }
@@ -64,7 +64,7 @@ class FileBrowserActivity : Activity() {
             text = root.name ?: "Files"
             textSize = 21f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(foreground)
+            setTextColor(foregroundColor)
             maxLines = 1
         }
         header.addView(title, LinearLayout.LayoutParams(0, dp(48), 1f))
@@ -72,7 +72,7 @@ class FileBrowserActivity : Activity() {
         page.addView(TextView(this).apply {
             text = "Selected folder"
             textSize = 12f
-            setTextColor(blue)
+            setTextColor(accentColor)
             setPadding(dp(4), 0, 0, dp(12))
         })
 
@@ -85,7 +85,7 @@ class FileBrowserActivity : Activity() {
         page.addView(TextView(this).apply {
             text = "Only files in the folder you selected are shown."
             textSize = 11f
-            setTextColor(secondary)
+            setTextColor(secondaryColor)
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, dp(4))
         })
@@ -110,7 +110,7 @@ class FileBrowserActivity : Activity() {
             content.addView(TextView(this).apply {
                 text = "This folder is empty or cannot be read."
                 textSize = 14f
-                setTextColor(secondary)
+                setTextColor(secondaryColor)
                 setPadding(dp(8), dp(20), dp(8), dp(20))
             })
             return
@@ -135,7 +135,7 @@ class FileBrowserActivity : Activity() {
             row.addView(TextView(this).apply {
                 text = if (isDirectory) "▰" else "▤"
                 textSize = 22f
-                setTextColor(if (isDirectory) blue else secondary)
+                setTextColor(if (isDirectory) accentColor else secondaryColor)
                 gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(dp(38), dp(44)))
             val details = LinearLayout(this).apply {
@@ -145,14 +145,14 @@ class FileBrowserActivity : Activity() {
             details.addView(TextView(this).apply {
                 text = file.name ?: "Unnamed item"
                 textSize = 14f
-                setTextColor(foreground)
+                setTextColor(foregroundColor)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
             details.addView(TextView(this).apply {
                 text = if (isDirectory) "Folder" else file.type ?: "File"
                 textSize = 10f
-                setTextColor(secondary)
+                setTextColor(secondaryColor)
                 maxLines = 1
             })
             row.addView(details, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
@@ -161,7 +161,7 @@ class FileBrowserActivity : Activity() {
             row.addView(TextView(this).apply {
                 text = "›"
                 textSize = 22f
-                setTextColor(secondary)
+                setTextColor(secondaryColor)
             })
             content.addView(row, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(58)
