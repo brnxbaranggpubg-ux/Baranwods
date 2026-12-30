@@ -152,9 +152,18 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            gradle --no-daemon :app:connectedDebugAndroidTest
+            if ! gradle --no-daemon :app:connectedDebugAndroidTest; then
+              echo "First API 35 instrumentation attempt failed; retrying once after collecting emulator diagnostics."
+              adb logcat -d -t 3000 > api35-logcat-first-attempt.txt || true
+              sleep 5
+              if ! gradle --no-daemon :app:connectedDebugAndroidTest; then
+                adb logcat -d -t 5000 > api35-logcat-final.txt || true
+                exit 1
+              fi
+            fi
             adb install -r app/build/outputs/apk/release/app-release.apk
             adb shell am start -W -n com.baranwods.desktop/.MainActivity
 
