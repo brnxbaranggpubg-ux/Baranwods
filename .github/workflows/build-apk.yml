@@ -76,6 +76,8 @@ jobs:
   android-api35:
     name: Android 15 (API 35) build, install test, and APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     needs: android-api26
     steps:
       - name: Download source archive
