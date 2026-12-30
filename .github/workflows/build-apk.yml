@@ -14,6 +14,9 @@ jobs:
   android:
     name: Android API ${{ matrix.api-level }} smoke test
     runs-on: ubuntu-latest
+    env:
+      # GitHub Linux runners may lack KVM; explicitly allow the emulator's TCG software CPU mode.
+      ANDROID_I_WANT_MY_TCG: 'yes'
     strategy:
       fail-fast: false
       matrix:
