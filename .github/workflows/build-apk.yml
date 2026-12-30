@@ -41,6 +41,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Ensure stable sideload signing key
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -s "$KEYSTORE" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storetype JKS \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -noprompt
+          fi
+          test -s "$KEYSTORE"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -104,6 +119,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Ensure stable sideload signing key
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -s "$KEYSTORE" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storetype JKS \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -noprompt
+          fi
+          test -s "$KEYSTORE"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
