@@ -14,20 +14,22 @@ A Windows-inspired Android home launcher with an app desktop, taskbar, Start pan
 - No root access, hidden collection, or background file scanning.
 
 ## Install and use
-1. Install the debug APK from the GitHub Actions artifact.
-2. Press the Android Home button and select **BaranWods Desktop**.
-3. Choose **Always** if you want it to become your default home launcher.
-4. Tap **Files** and select a folder when Android asks for permission.
-5. The selected folder can then be browsed from the Files taskbar shortcut.
+1. Open the successful GitHub Actions run for the `desktop-launcher-v1` branch.
+2. Download the `BaranWods-Desktop-signed-sideload-apk` artifact and extract `app-release.apk`.
+3. Install the APK on Android 8.0 (API 26) or newer.
+4. Press the Android Home button and select **BaranWods Desktop**.
+5. Choose **Always** if you want it to become your default home launcher.
+6. Tap **Files** and select a folder when Android asks for permission.
 
 To change the default launcher later, open Android Settings and find the **Default apps / Home app** setting. The exact menu name varies by device.
 
-## Build
-GitHub Actions builds a debug APK on pushes to `main` and `desktop-launcher-v1`, pull requests to `main`, and manual workflow dispatch.
+The debug build uses the separate package ID `com.baranwods.desktop.debug`; the sideload APK uses `com.baranwods.desktop`.
 
-The APK is uploaded as the `BaranWods-Desktop-debug-apk` workflow artifact.
+## Build and verification
+GitHub Actions builds the debug and signed sideload variants. It runs instrumentation smoke tests, then installs and launches the sideload APK on Android 8 (API 26) and Android 15 (API 35). The tested sideload APK is uploaded as `BaranWods-Desktop-signed-sideload-apk`.
+
+The sideload APK uses the repository's cached Android development signing key so later builds can update the same installation. This is a local testing/sideloading signature, **not a Play Store production signing key**.
 
 ## Compatibility
 - Android 8.0 (API 26) and newer.
-- Debug build; not signed for Play Store release.
-- Android apps continue to run as Android apps; this launcher does not convert the operating system into Windows.
+- The launcher runs Android apps normally; it does not convert the operating system into Windows.
