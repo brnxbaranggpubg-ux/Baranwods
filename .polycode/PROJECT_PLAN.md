@@ -5,12 +5,13 @@ Build a Windows-inspired Android launcher APK with app discovery/launch, a Start
 
 ## Acceptance criteria
 - [x] Repository inspected; confirmed empty public repository and write access.
-- [ ] Android project compiles to a debug APK.
-- [ ] Launcher activity is discoverable as Android Home app.
-- [ ] Installed launchable apps appear and can be opened.
-- [ ] Start panel filters apps.
-- [ ] Folder access is requested through Android's system document picker.
-- [ ] APK artifact is uploaded by GitHub Actions and inspected.
+- [x] Android project compiles to a debug APK.
+- [x] Launcher activity includes Android HOME and DEFAULT intent categories.
+- [x] Installed launchable apps are discovered and can be launched by the implementation.
+- [x] Start panel filters apps.
+- [x] Folder access is requested through Android's system document picker.
+- [x] APK artifact uploaded by GitHub Actions and archive contents inspected.
+- [ ] Real-device default-launcher and document-picker smoke test.
 
 ## Design
 Native Kotlin Activity and platform widgets; no third-party UI dependencies. Android Storage Access Framework is used so the user explicitly chooses folders and Android controls access. This is a launcher, not a Windows OS replacement.
@@ -19,11 +20,11 @@ Native Kotlin Activity and platform widgets; no third-party UI dependencies. And
 1. [x] Initialize empty repository and Gradle Android project.
 2. [x] Implement desktop, app grid, Start/search panel, taskbar and folder picker.
 3. [x] Add least-privilege GitHub Actions APK build workflow.
-4. [ ] Run CI, diagnose failures, inspect and deliver APK.
+4. [x] Build APK, recover checkout issue, inspect and retrieve artifact.
 
 ## Verification
-- GitHub Actions build: pending.
-- APK archive/manifest inspection: pending.
+- GitHub Actions run 52672046188: passed; build, APK existence check and artifact upload all succeeded.
+- Artifact: BaranWods-Desktop-debug-apk, 827045-byte APK inside ZIP; APK archive inspected and contains AndroidManifest.xml and DEX files.
 - Real-device default-launcher and document-picker smoke test: not run in cloud CI.
 
 ## Known limitations
