@@ -118,7 +118,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(7), dp(8), dp(7))
         }
         taskbar.addView(taskButton("⊞", "Start") { toggleStartPanel() }, weighted())
-        taskbar.addView(taskButton("▣", "Files") { openFolderPicker() }, weighted())
+        taskbar.addView(taskButton("▣", "Files") { openSavedFolderOrPicker() }, weighted())
         taskbar.addView(taskButton("⌕", "Apps") {
             toggleStartPanel()
             searchField.setText("")
@@ -282,12 +282,28 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun openSavedFolderOrPicker() {
+        val saved = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_TREE_URI, null)
+        if (saved != null) {
+            openFileBrowser(Uri.parse(saved))
+        } else {
+            openFolderPicker()
+        }
+    }
+
     private fun openFolderPicker() {
         try {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_FOLDER)
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, "No file picker is available on this device.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun openFileBrowser(uri: Uri) {
+        startActivity(Intent(this, FileBrowserActivity::class.java).apply {
+            data = uri
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        })
     }
 
     private fun openSettings() {
@@ -310,7 +326,11 @@ class MainActivity : Activity() {
                 } catch (_: SecurityException) {
                     // Some document providers issue temporary grants only.
                 }
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(KEY_TREE_URI, uri.toString())
+                    .apply()
                 Toast.makeText(this, "Folder access granted by Android.", Toast.LENGTH_LONG).show()
+                openFileBrowser(uri)
             }
         }
     }
@@ -345,5 +365,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_FOLDER = 4102
+        private const val PREFS = "baranwods_desktop"
+        private const val KEY_TREE_URI = "selected_tree_uri"
     }
 }
