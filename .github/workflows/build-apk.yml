@@ -3,6 +3,8 @@ name: Build BaranWods Desktop APK
 on:
   push:
     branches: [main, desktop-launcher-v1]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
